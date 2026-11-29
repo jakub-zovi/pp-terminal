@@ -230,3 +230,25 @@ def test_import_transactions_xtb_sec_fee_imports_as_fees(tmp_path: Path) -> None
     assert '<type>FEES</type>' in imported
     assert '<amount>1</amount>' in imported
     assert '<note>Sec Fee adj BMNR 20261022</note>' in imported
+
+
+def test_import_transactions_coinbase_csv_buy_adds_recurring_dca_note(tmp_path: Path) -> None:
+    runner = CliRunner()
+    xml_file = Path('tests/fixtures/import_base.ids.xml')
+    csv_file = Path('tests/fixtures/broker_import/coinbase_buy.csv')
+    output_file = tmp_path / 'imported.xml'
+
+    result = runner.invoke(app, [
+        '--file', str(xml_file), '--no-cache', 'import', 'transactions', str(csv_file),
+        '--portfolio-account', 'Test Depot', '--cash-account', 'Test Cash',
+        '--ticker-map', 'BTC=BMNR', '--output', str(output_file)
+    ])
+
+    assert result.exit_code == 0, result.output
+    assert 'parsed: 1' in result.output
+    assert 'to_import: 1' in result.output
+    imported = output_file.read_text(encoding='utf-8')
+    assert '<type>BUY</type>' in imported
+    assert '<amount>25000</amount>' in imported
+    assert '<shares>415874</shares>' in imported
+    assert '<note>Reccuring Investment - No Fee - Coinbase One</note>' in imported

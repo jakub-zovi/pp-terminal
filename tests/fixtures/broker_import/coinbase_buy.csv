@@ -1,0 +1,2 @@
+Date,Type,Transaction ID,Received Quantity,Received Currency,Received Cost Basis (EUR),Received Wallet,Received Address,Received Comment,Sent Quantity,Sent Currency,Sent Cost Basis (EUR),Sent Wallet,Sent Address,Sent Comment,Fee Amount,Fee Currency,Fee Cost Basis (EUR),Realized Return (EUR),Fee Realized Return (EUR),Transaction Hash,Block Explorer URL
+11/15/2026 12:01:39,BUY,test-buy-1,0.00415874,BTC,...,Coinbase BTC Wallet,,,250.00000000,EUR,...,Coinbase EUR Wallet,,,,,...,...,...,,

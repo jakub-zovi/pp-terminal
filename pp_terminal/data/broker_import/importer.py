@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from lxml import etree
 
+from pp_terminal.data.broker_import import coinbase_csv
 from pp_terminal.data.broker_import.ibkr_csv import parse_csv
 from pp_terminal.data.broker_import.models import ImportCandidate, ImportReport
 from pp_terminal.data.broker_import.xtb_xlsx import parse_xlsx
@@ -99,7 +100,8 @@ def _write_output(
 
 def _parse_export(path: Path) -> list[ImportCandidate]:
     if path.suffix.lower() == '.csv':
-        return parse_csv(path)
+        coinbase_candidates = coinbase_csv.parse_csv(path)
+        return coinbase_candidates if coinbase_candidates else parse_csv(path)
     if path.suffix.lower() == '.xlsx':
         return parse_xlsx(path)
     raise InputError(f'Unsupported broker export format: {path.suffix}')
