@@ -65,6 +65,9 @@ def parse_xlsx(path: Path) -> list[ImportCandidate]:
             transaction_type = 'BUY' if operation_type == 'Stock purchase' else 'SELL'
             external_id = str(row.get('ID') or f'{date.isoformat()}-{operation_type}-{ticker or ""}')
             candidates.append(ImportCandidate(external_id, date, transaction_type, ticker, None, 'EUR', shares, abs(amount), Decimal('0'), Decimal('0'), amount, comment))
+        elif operation_type in {'SEC fee', 'Stamp duty'}:
+            external_id = str(row.get('ID') or f'{date.isoformat()}-{operation_type}-{ticker or ""}')
+            candidates.append(ImportCandidate(external_id, date, 'FEES', ticker, None, 'EUR', Decimal('0'), abs(amount), Decimal('0'), Decimal('0'), amount, comment))
 
     for (day, ticker, comment), (date, dividend_amount, external_id) in dividends.items():
         tax = withholding_tax_by_day_ticker.get((day, ticker), Decimal('0'))

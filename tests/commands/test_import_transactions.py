@@ -211,3 +211,22 @@ def test_import_transactions_xtb_parses_shares_with_ticker_in_comment(tmp_path: 
     assert 'to_import: 1' in result.output
     imported = output_file.read_text(encoding='utf-8')
     assert '<shares>200000000</shares>' in imported
+
+
+def test_import_transactions_xtb_sec_fee_imports_as_fees(tmp_path: Path) -> None:
+    runner = CliRunner()
+    xml_file = Path('tests/fixtures/import_base.ids.xml')
+    xlsx_file = Path('tests/fixtures/broker_import/xtb_fee_operations.xlsx')
+    output_file = tmp_path / 'imported.xml'
+
+    result = runner.invoke(app, [
+        '--file', str(xml_file), '--no-cache', 'import', 'transactions', str(xlsx_file),
+        '--portfolio-account', 'Test Depot', '--cash-account', 'Test Cash', '--output', str(output_file)
+    ])
+
+    assert result.exit_code == 0, result.output
+    assert 'to_import: 1' in result.output
+    imported = output_file.read_text(encoding='utf-8')
+    assert '<type>FEES</type>' in imported
+    assert '<amount>1</amount>' in imported
+    assert '<note>Sec Fee adj BMNR 20261022</note>' in imported
